@@ -3,10 +3,11 @@ package org.minsait.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 import org.minsait.dto.LivroRequestDTO;
 import org.minsait.dto.LivroResponseDTO;
 import org.minsait.entity.Livro;
+import org.minsait.exception.IsbnJaCadastradoException;
+import org.minsait.exception.LivroNaoEncontradoException;
 import org.minsait.repository.LivroRepository;
 
 import java.util.List;
@@ -25,8 +26,11 @@ public class LivroService {
     }
 
     public List<LivroResponseDTO> buscarPorAutor(String autor) {
-        return repository.buscarPorAutor(autor)
-                .stream()
+        List<Livro> livros = repository.buscarPorAutor(autor);
+        if (livros.isEmpty()) {
+            throw new LivroNaoEncontradoException();
+        }
+        return livros.stream()
                 .map(LivroResponseDTO::fromEntity)
                 .toList();
     }
@@ -37,6 +41,7 @@ public class LivroService {
 
     @Transactional
     public LivroResponseDTO criar(LivroRequestDTO dto) {
+        validarIsbnUnico(dto.isbn(), null);
         Livro livro = new Livro();
         preencher(livro, dto);
         repository.salvar(livro);
@@ -46,6 +51,7 @@ public class LivroService {
     @Transactional
     public LivroResponseDTO atualizar(Long id, LivroRequestDTO dto) {
         Livro livro = buscarEntidade(id);
+        validarIsbnUnico(dto.isbn(), id);
         // Entidade gerenciada: o Hibernate faz o UPDATE sozinho (dirty checking)
         preencher(livro, dto);
         return LivroResponseDTO.fromEntity(livro);
@@ -60,12 +66,21 @@ public class LivroService {
 
     private Livro buscarEntidade(Long id) {
         return repository.buscarPorId(id)
-                .orElseThrow(() -> new NotFoundException("Livro não encontrado: " + id));
+                .orElseThrow(LivroNaoEncontradoException::new);
+    }
+
+    // Na atualização, o próprio livro pode manter o seu ISBN
+    private void validarIsbnUnico(String isbn, Long idAtual) {
+        repository.buscarPorIsbn(isbn)
+                .filter(existente -> !existente.getId().equals(idAtual))
+                .ifPresent(existente -> {
+                    throw new IsbnJaCadastradoException(isbn);
+                });
     }
 
     private void preencher(Livro livro, LivroRequestDTO dto) {
         livro.setTitulo(dto.titulo());
-        livro.setTitulo(dto.autor());
+        livro.setAutor(dto.autor());
         livro.setIsbn(dto.isbn());
         livro.setAnoPublicacao(dto.anoPublicacao());
     }

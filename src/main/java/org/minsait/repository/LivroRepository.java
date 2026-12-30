@@ -32,6 +32,14 @@ public class LivroRepository {
         return Optional.ofNullable(em.find(Livro.class, id));
     }
 
+    public Optional<Livro> buscarPorIsbn(String isbn) {
+        return em.createQuery("SELECT p FROM Livro p WHERE p.isbn = :isbn", Livro.class)
+                .setParameter("isbn", isbn)
+                .setMaxResults(1)
+                .getResultStream()
+                .findFirst();
+    }
+
     @Transactional
     public void salvar(Livro livro) {
         em.persist(livro);

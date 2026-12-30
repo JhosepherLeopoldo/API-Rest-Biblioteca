@@ -3,7 +3,6 @@ package org.minsait.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Min;
 
 @Entity
@@ -23,7 +22,7 @@ public class Livro {
     private String autor;
 
     @NotBlank(message = "O código de edição é obrigatório")
-    @Column(nullable = false, length = 13)
+    @Column(nullable = false, length = 13, unique = true)
     private String isbn;
 
     @NotNull(message = "O ano de publicação é obrigatório")
