@@ -33,7 +33,7 @@ public class LivroRepository {
         return Optional.ofNullable(em.find(Livro.class, id));
     }
 
-    // Bloqueia o registro até o fim da transação, evitando dois empréstimos simultâneos
+    // Bloqueia o registro até o fim da transação, evitando empréstimos ou devoluções simultâneos
     public Optional<Livro> buscarPorIdComBloqueio(Long id) {
         return Optional.ofNullable(em.find(Livro.class, id, LockModeType.PESSIMISTIC_WRITE));
     }

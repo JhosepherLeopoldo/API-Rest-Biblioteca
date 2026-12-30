@@ -8,6 +8,7 @@ import org.minsait.dto.LivroResponseDTO;
 import org.minsait.entity.Livro;
 import org.minsait.exception.IsbnJaCadastradoException;
 import org.minsait.exception.LivroJaEmprestadoException;
+import org.minsait.exception.LivroNaoEmprestadoException;
 import org.minsait.exception.LivroNaoEncontradoException;
 import org.minsait.repository.LivroRepository;
 
@@ -71,6 +72,17 @@ public class LivroService {
             throw new LivroJaEmprestadoException();
         }
         livro.setDisponivel(false);
+        return LivroResponseDTO.fromEntity(livro);
+    }
+
+    @Transactional
+    public LivroResponseDTO devolver(Long id) {
+        Livro livro = repository.buscarPorIdComBloqueio(id)
+                .orElseThrow(LivroNaoEncontradoException::new);
+        if (livro.getDisponivel()) {
+            throw new LivroNaoEmprestadoException();
+        }
+        livro.setDisponivel(true);
         return LivroResponseDTO.fromEntity(livro);
     }
 

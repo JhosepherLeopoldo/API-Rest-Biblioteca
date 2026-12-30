@@ -54,6 +54,12 @@ public class LivroController {
         return service.emprestar(id);
     }
 
+    @POST
+    @Path("/{id}/devolver")
+    public LivroResponseDTO devolver(@PathParam("id") Long id) {
+        return service.devolver(id);
+    }
+
     @DELETE
     @Path("/{id}")
     public Response remover(@PathParam("id") Long id) {
