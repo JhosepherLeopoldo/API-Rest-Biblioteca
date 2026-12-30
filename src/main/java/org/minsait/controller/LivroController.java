@@ -48,6 +48,12 @@ public class LivroController {
         return service.atualizar(id, dto);
     }
 
+    @POST
+    @Path("/{id}/emprestar")
+    public LivroResponseDTO emprestar(@PathParam("id") Long id) {
+        return service.emprestar(id);
+    }
+
     @DELETE
     @Path("/{id}")
     public Response remover(@PathParam("id") Long id) {

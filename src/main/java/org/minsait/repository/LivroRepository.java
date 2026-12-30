@@ -3,6 +3,7 @@ package org.minsait.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import org.minsait.entity.Livro;
 import jakarta.transaction.Transactional;
 
@@ -30,6 +31,11 @@ public class LivroRepository {
 
     public Optional<Livro> buscarPorId(Long id) {
         return Optional.ofNullable(em.find(Livro.class, id));
+    }
+
+    // Bloqueia o registro até o fim da transação, evitando dois empréstimos simultâneos
+    public Optional<Livro> buscarPorIdComBloqueio(Long id) {
+        return Optional.ofNullable(em.find(Livro.class, id, LockModeType.PESSIMISTIC_WRITE));
     }
 
     public Optional<Livro> buscarPorIsbn(String isbn) {
