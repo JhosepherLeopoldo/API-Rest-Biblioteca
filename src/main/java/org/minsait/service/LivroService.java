@@ -1,0 +1,72 @@
+package org.minsait.service;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
+import org.minsait.dto.LivroRequestDTO;
+import org.minsait.dto.LivroResponseDTO;
+import org.minsait.entity.Livro;
+import org.minsait.repository.LivroRepository;
+
+import java.util.List;
+
+@ApplicationScoped
+public class LivroService {
+
+    @Inject
+    LivroRepository repository;
+
+    public List<LivroResponseDTO> listar() {
+        return repository.listarTodos()
+                .stream()
+                .map(LivroResponseDTO::fromEntity)
+                .toList();
+    }
+
+    public List<LivroResponseDTO> buscarPorAutor(String autor) {
+        return repository.buscarPorAutor(autor)
+                .stream()
+                .map(LivroResponseDTO::fromEntity)
+                .toList();
+    }
+
+    public LivroResponseDTO buscar(Long id) {
+        return LivroResponseDTO.fromEntity(buscarEntidade(id));
+    }
+
+    @Transactional
+    public LivroResponseDTO criar(LivroRequestDTO dto) {
+        Livro livro = new Livro();
+        preencher(livro, dto);
+        repository.salvar(livro);
+        return LivroResponseDTO.fromEntity(livro);
+    }
+
+    @Transactional
+    public LivroResponseDTO atualizar(Long id, LivroRequestDTO dto) {
+        Livro livro = buscarEntidade(id);
+        // Entidade gerenciada: o Hibernate faz o UPDATE sozinho (dirty checking)
+        preencher(livro, dto);
+        return LivroResponseDTO.fromEntity(livro);
+    }
+
+    @Transactional
+    public void remover(Long id) {
+        repository.remover(buscarEntidade(id));
+    }
+
+    // ---------- métodos auxiliares ----------
+
+    private Livro buscarEntidade(Long id) {
+        return repository.buscarPorId(id)
+                .orElseThrow(() -> new NotFoundException("Livro não encontrado: " + id));
+    }
+
+    private void preencher(Livro livro, LivroRequestDTO dto) {
+        livro.setTitulo(dto.titulo());
+        livro.setTitulo(dto.autor());
+        livro.setIsbn(dto.isbn());
+        livro.setAnoPublicacao(dto.anoPublicacao());
+    }
+}

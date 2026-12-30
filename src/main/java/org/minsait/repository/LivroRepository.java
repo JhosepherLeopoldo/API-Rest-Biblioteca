@@ -1,0 +1,43 @@
+package org.minsait.repository;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+import org.minsait.entity.Livro;
+import jakarta.transaction.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@ApplicationScoped
+public class LivroRepository {
+
+    @Inject
+    EntityManager em;
+
+    public List<Livro> listarTodos() {
+        return em.createQuery("SELECT p FROM Livro p ORDER BY p.id", Livro.class)
+                .getResultList();
+    }
+
+    public List<Livro> buscarPorAutor(String autor) {
+        return em.createQuery(
+                        "SELECT p FROM Livro p WHERE LOWER(p.autor) LIKE LOWER(:autor) ORDER BY p.id",
+                        Livro.class)
+                .setParameter("autor", "%" + autor + "%")
+                .getResultList();
+    }
+
+    public Optional<Livro> buscarPorId(Long id) {
+        return Optional.ofNullable(em.find(Livro.class, id));
+    }
+
+    @Transactional
+    public void salvar(Livro livro) {
+        em.persist(livro);
+    }
+
+    public void remover(Livro livro) {
+        em.remove(livro);
+    }
+}
